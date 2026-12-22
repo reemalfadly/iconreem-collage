@@ -13,23 +13,19 @@
 
 **صفحة الدليل (المقطع والتحميل والخطوات):** https://reemalfadly.github.io/iconreem-collage/
 
-## طريقة التشغيل (بدون برمجة)
+## التثبيت
 
-نزّل تطبيق Claude من claude.com/download (اشتراك مدفوع) وافتح تبويب **Code**.
+**١. الأسهل**
+1. حمّل [iconreem-collage.zip](https://github.com/reemalfadly/iconreem-collage/raw/main/iconreem-collage.zip).
+2. ارفقه بالمحادثة في Claude Code.
+3. اكتب: «ثبّت المهارة واشتغل».
 
-### الطريقة ١: الأسهل
-1. حمّل [iconreem-collage.zip](https://github.com/reemalfadly/iconreem-collage/raw/main/iconreem-collage.zip) ولا تفك الضغط.
-2. في تبويب Code اضغط **+** جنب مربع الكتابة وارفق الملف.
-3. أرسل: «اقرأ ملفات المهارة وتأكد إنها آمنة، ثم ثبّتها عندك في مهارات Claude Code.»
-4. افتح جلسة جديدة.
+**٢. من الإعدادات**
 
-### الطريقة ٢: من الإعدادات
-1. حمّل ملف الـzip.
-2. **Settings** ثم **Capabilities**، وشغّل تنفيذ الكود.
-3. **Customize** ثم **Skills** ثم **+** ثم **Create skill** ثم **Upload a skill**. (أو **Plugins** ثم **Add** ثم **Upload plugin**.)
-4. اختر الملف، وافتح جلسة جديدة في Code. ما طلعت المهارة؟ استخدم الطريقة ١.
+Settings › Capabilities وشغّل Code execution، ثم Customize › Skills › + › Create skill › Upload a skill.
 
-### الطريقة ٣: للمبرمجين (الطرفية)
+**٣. من الترمنال**
+
 PowerShell:
 ```powershell
 git clone https://github.com/reemalfadly/iconreem-collage
@@ -42,12 +38,6 @@ git clone https://github.com/reemalfadly/iconreem-collage
 mkdir -p ~/.claude/skills
 cp -r iconreem-collage/skills/iconreem-collage ~/.claude/skills/
 ```
-
-## بعد التثبيت
-أول مرة أرسل: «شوف شنو تحتاج مهارة iconreem-collage من أدوات، وقول لي الناقص، وثبّته بعد موافقتي.»
-
-ثم:
-> استخدم مهارة iconreem-collage وسوّ لي ريل كولاج عن [الموضوع]، طولي 9:16، مدته 20 ثانية. هذا الكلام: [اكتب جملك]. اعرض علي جدول اللقطات أول، ثم طلّع صور ثابتة قبل الفيديو.
 
 ## شنو داخلها
 | الملف | شغله |

@@ -147,59 +147,31 @@ footer p{color:var(--mute)}
 </section>
 
 <section class="wrap" id="steps">
-  <h2 class="rv">الخطوات</h2><p class="sub rv">ما تحتاج تعرف برمجة.</p>
-  <div class="steps">
-    <div class="rail"><i></i></div>
-
-    <div class="step rv"><span class="num">١</span><h3>نزّل تطبيق Claude</h3>
-      <p>من <bdi>claude.com/download</bdi>، وسجّل دخولك باشتراك مدفوع، وافتح تبويب <b>Code</b> من فوق. إذا طلب مجلد، اختر أي مجلد فاضي.</p></div>
-
-    <div class="step rv"><span class="num">٢</span><h3>ثبّت المهارة</h3><p>اختر طريقة وحدة من الثلاث.</p>
-
-      <div class="way"><span class="badge">الأسهل</span><h4>الطريقة ١: ارفق الملف وقول له ثبّتها</h4>
-        <ol>
-          <li><a class="dl" download="iconreem-collage.zip">حمّل المهارة من هني ↓</a> (لا تفك الضغط).</li>
-          <li>في تبويب Code، اضغط <b>+</b> جنب مربع الكتابة وارفق الملف.</li>
-          <li>انسخ هالجملة وأرسلها:</li>
-        </ol>
-        <div class="code" dir="rtl"><div class="head"><span></span><button class="copy">نسخ</button></div><pre dir="rtl" style="text-align:right;white-space:pre-wrap;font-family:inherit">اقرأ ملفات المهارة وتأكد إنها آمنة، ثم ثبّتها عندك في مهارات Claude Code.</pre></div>
-        <p>إذا سألك تسمح له، اقرأ السؤال ووافق. بعدها افتح جلسة جديدة.</p></div>
-
-      <div class="way"><span class="badge">من الإعدادات</span><h4>الطريقة ٢: ترفعها بنفسك</h4>
-        <ol>
-          <li><a class="dl" download="iconreem-collage.zip">حمّل المهارة ↓</a></li>
-          <li>افتح <b>Settings</b> ثم <b>Capabilities</b>، وشغّل خيار تنفيذ الكود (ممكن يكون اسمه <bdi>Code execution</bdi> أو <bdi>Create and edit files</bdi>).</li>
-          <li>من الشريط الجانبي افتح <b>Customize</b> ثم <b>Skills</b>، واضغط <b>+</b> ثم <b>Create skill</b> ثم <b>Upload a skill</b>.</li>
-          <li>إذا ما عندك Customize: اضغط <b>Plugins</b> ثم <b>Add</b> ثم <b>Upload plugin</b>.</li>
-          <li>اختر ملف <bdi>iconreem-collage.zip</bdi> وتأكد إن المهارة مفعّلة.</li>
-          <li>ارجع لتبويب Code وافتح جلسة جديدة.</li>
-        </ol>
-        <p>ما طلعت لك المهارة في Code؟ استخدم الطريقة ١.</p></div>
-
-      <div class="way"><span class="badge">للمبرمجين</span><h4>الطريقة ٣: من الطرفية</h4>
-        <p>تحتاج <bdi>git</bdi>.</p>
-        <div class="tabs"><button class="on" data-os="win">Windows</button><button data-os="mac">Mac</button></div>
+  <h2 class="rv">ثبّتها</h2><p class="sub rv">اختر طريقة وحدة.</p>
+    <div class="way rv"><span class="badge">الأسهل</span><h4>من المحادثة</h4>
+      <ol>
+        <li><a class="dl" download="iconreem-collage.zip">حمّل المهارة ↓</a></li>
+        <li>ارفقها بالمحادثة في Claude Code.</li>
+        <li>اكتب: <b>«ثبّت المهارة واشتغل»</b></li>
+      </ol>
+    </div>
+    <div class="way rv"><span class="badge">أطول</span><h4>من الإعدادات</h4>
+      <ol>
+        <li><a class="dl" download="iconreem-collage.zip">حمّل المهارة ↓</a></li>
+        <li><bdi>Settings › Capabilities</bdi> وشغّل <bdi>Code execution</bdi>.</li>
+        <li><bdi>Customize › Skills › + › Create skill › Upload a skill</bdi></li>
+        <li>اختر الملف.</li>
+      </ol>
+    </div>
+    <div class="way rv"><span class="badge">للمبرمجين</span><h4>من الترمنال</h4>
+      <div class="tabs"><button class="on" data-os="win">Windows</button><button data-os="mac">Mac</button></div>
         <div class="os on" id="win"><div class="code"><div class="head"><span>PowerShell</span><button class="copy">نسخ</button></div><pre>git clone https://github.com/reemalfadly/iconreem-collage
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills"
 Copy-Item -Recurse -Force iconreem-collage\skills\iconreem-collage "$env:USERPROFILE\.claude\skills"</pre></div></div>
         <div class="os" id="mac"><div class="code"><div class="head"><span>Terminal</span><button class="copy">نسخ</button></div><pre>git clone https://github.com/reemalfadly/iconreem-collage
 mkdir -p ~/.claude/skills
 cp -r iconreem-collage/skills/iconreem-collage ~/.claude/skills/</pre></div></div>
-        <p>بعدها افتح <bdi>claude</bdi> ونادِ المهارة بـ <bdi>/iconreem-collage</bdi>.</p></div>
     </div>
-
-    <div class="step rv"><span class="num">٣</span><h3>خلّ Claude يجهّز الأدوات</h3><p>أول مرة بس. أرسل له:</p>
-      <div class="code" dir="rtl"><div class="head"><span></span><button class="copy">نسخ</button></div><pre dir="rtl" style="text-align:right;white-space:pre-wrap;font-family:inherit">شوف شنو تحتاج مهارة iconreem-collage من أدوات، وقول لي الناقص، وثبّته بعد موافقتي.</pre></div>
-      <p>الأدوات مجانية: Python وNode وffmpeg، ومتصفح كروم أو إيدج.</p></div>
-
-    <div class="step rv"><span class="num">٤</span><h3>اطلب مقطعك</h3><p>انسخ الطلب وغيّر اللي بين الأقواس:</p>
-      <div class="prompt" style="margin-top:12px"><div><q id="ask">استخدم مهارة iconreem-collage وسوّ لي ريل كولاج عن [الموضوع]، طولي 9:16، مدته 20 ثانية.
-هذا الكلام: [اكتب جملك].
-اعرض علي جدول اللقطات أول، ثم طلّع صور ثابتة قبل الفيديو.</q><button class="copy" data-from="ask">نسخ الطلب</button></div></div>
-      <p style="margin-top:12px">عندك صورة ستايل؟ ارفقها واكتب: «خذ الستايل من هالصورة مو الموضوع».</p></div>
-
-    <div class="step rv"><span class="num">٥</span><h3>عدّل بالكلام العادي</h3><p>«كبّر الطير» · «أبطأ شوي» · «غيّر لون الخلفية» · «قص على صوتي»</p></div>
-  </div>
 </section>
 
 <section class="wrap">
@@ -226,10 +198,8 @@ snd.onclick = () => {
 };
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
-const rail = document.querySelector('.rail i'), steps = document.querySelector('.steps'), bar = document.getElementById('bar');
+const bar = document.getElementById('bar');
 function onScroll() {
-  const r = steps.getBoundingClientRect();
-  rail.style.height = Math.max(0, Math.min(1, (innerHeight * .65 - r.top) / r.height)) * 100 + '%';
   bar.style.width = scrollY / Math.max(1, document.body.scrollHeight - innerHeight) * 100 + '%';
 }
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
