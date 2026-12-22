@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ar"><meta charset="utf-8">
+<body style="margin:0;background:#111"><canvas id="cv" width="1080" height="1920" style="height:100vh"></canvas>
+<script>
+const W = 1080, H = 1920, FPS = 24, NF = 480;
+const cv = document.getElementById('cv');
+const X = cv.getContext('2d', { willReadFrequently: true });
+const C = { cream: '#efe3c8', paper: '#f7efdc', navy: '#1f2f55', navy2: '#2c416f', red: '#d9472b', red2: '#b93620', mustard: '#dfa42c', kraft: '#b98e5d', ink: '#1a1a1a', leaf: '#5d7a4a', white: '#fbf7ec' };
+
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// حبيبات الورق
+const grain = mk(420, 420);
+(() => { const g = grain.getContext('2d'), r = rng(7);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,.13)' : 'rgba(40,25,10,.10)'; g.fillRect(r() * 420, r() * 420, 1 + r() * 2, 1 + r() * 2); }
+  g.lineWidth = 1; for (let i = 0; i < 260; i++) { g.strokeStyle = 'rgba(80,55,25,.10)'; const x = r() * 420, y = r() * 420; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + r() * 20 - 10, y + r() * 20 - 10, x + r() * 30 - 15, y + r() * 30 - 15); g.stroke(); } })();
+
+// مسار بحافة مقصوصة مهزوزة
+function jag(pts, seed, amp = 3, step = 22) {
+  const r = rng(seed), p = new Path2D(); let first = true;
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+    const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / step));
+    for (let k = 0; k < n; k++) {
+      const t = k / n, x = ax + (bx - ax) * t + (r() - 0.5) * 2 * amp, y = ay + (by - ay) * t + (r() - 0.5) * 2 * amp;
+      first ? p.moveTo(x, y) : p.lineTo(x, y); first = false;
+    }
+  }
+  p.closePath(); return p;
+}
+function ell(cx, cy, rx, ry, n = 40, rot = 0) {
+  return [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry; return [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]; });
+}
+function box(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+// ورقة: لون + ملمس + طرف أبيض
+function paper(g, path, color, o = {}) {
+  if (o.shadow !== false) { g.save(); g.shadowColor = 'rgba(20,10,0,.33)'; g.shadowBlur = 16; g.shadowOffsetX = 8; g.shadowOffsetY = 12; g.fillStyle = color; g.fill(path); g.restore(); }
+  if (o.rim !== false) { g.save(); g.lineJoin = 'round'; g.lineWidth = o.rim || 11; g.strokeStyle = C.white; g.stroke(path); g.restore(); }
+  g.fillStyle = color; g.fill(path);
+  g.save(); g.clip(path); g.fillStyle = g.createPattern(grain, 'repeat'); g.fillRect(-W, -H, W * 3, H * 3);
+  if (o.dots) { g.fillStyle = o.dots; for (let y = 0; y < H; y += 16) for (let x = (y / 16 % 2) * 8; x < W; x += 16) { g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill(); } }
+  g.restore();
+}
+// قطعة = كانفس لحالها، مركزها وسطها
+function sprite(w, h, draw) { const c = mk(w, h); const g = c.getContext('2d'); g.translate(w / 2, h / 2); draw(g); return c; }
+
+const S = {}, IM = {}, OR = {};
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('image ' + src)); i.src = src; });
+function build() {
+  S.body = sprite(620, 420, g => paper(g, jag([[-210, -10], [-120, -105], [40, -110], [130, -170], [215, -140], [235, -80], [200, -20], [150, 80], [30, 140], [-110, 110]], 11, 3), C.red, { dots: 'rgba(120,20,0,.16)' }));
+  S.wing = sprite(420, 420, g => paper(g, jag([[-20, 40], [-150, -160], [-40, -135], [-20, -170], [60, -110], [90, -130], [110, 30], [50, 70]], 12, 3), C.red2, { dots: 'rgba(255,210,180,.18)' }));
+  S.tail = sprite(340, 300, g => { paper(g, jag([[120, -10], [-130, -100], [-90, -20], [-140, 30], [-80, 40], [-110, 105], [110, 50]], 13, 3), C.navy); });
+  S.beak = sprite(180, 140, g => paper(g, jag([[-50, -40], [70, -5], [-50, 40]], 14, 2), C.mustard, { rim: 8 }));
+  S.eye = sprite(110, 110, g => { paper(g, jag(ell(0, 0, 30, 30), 15, 1, 9), C.white, { rim: 6 }); g.fillStyle = C.ink; g.beginPath(); g.arc(5, -2, 14, 0, 7); g.fill(); });
+  S.cup = sprite(460, 520, g => {
+    paper(g, jag(ell(0, 150, 180, 46), 21, 2), C.cream);
+    g.lineWidth = 46; g.strokeStyle = C.white; g.beginPath(); g.arc(118, 30, 62, -1.6, 1.6); g.stroke(); g.lineWidth = 30; g.strokeStyle = C.navy; g.stroke();
+    paper(g, jag([[-130, -70], [130, -70], [95, 140], [-95, 140]], 22, 3), C.navy, { dots: 'rgba(255,255,255,.12)' });
+    paper(g, jag(ell(0, -70, 130, 30), 23, 2), C.kraft, { rim: 9, shadow: false });
+    paper(g, jag(box(-112, 10, 224, 38), 24, 2), C.mustard, { rim: false, shadow: false });
+  });
+  S.steam = sprite(220, 260, g => { for (const [x, s] of [[-45, 31], [35, 32]]) paper(g, jag([[x, 100], [x - 30, 40], [x + 5, -20], [x - 15, -100], [x + 12, -105], [x + 38, -20], [x + 2, 40], [x + 28, 95]], s, 2), C.paper, { rim: 6 }); });
+  S.plant = sprite(520, 700, g => {
+    const leaf = (x, y, a, len, wid, col, sd) => { g.save(); g.translate(x, y); g.rotate(a); paper(g, jag([[0, 0], [-wid, -len * .4], [-wid * .6, -len * .75], [0, -len], [wid * .7, -len * .72], [wid, -len * .38]], sd, 3), col, { rim: 8 }); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -10); g.lineTo(0, -len * .86); g.stroke(); g.restore(); };
+    leaf(-20, 100, -0.75, 290, 70, C.mustard, 41); leaf(25, 100, 0.72, 270, 68, C.leaf, 42); leaf(-5, 100, -0.18, 390, 80, C.leaf, 43); leaf(15, 100, 0.22, 340, 72, C.mustard, 44);
+    paper(g, jag([[-135, 90], [135, 90], [100, 290], [-100, 290]], 45, 3), C.red, { dots: 'rgba(90,10,0,.18)' });
+    paper(g, jag(box(-152, 70, 304, 48), 46, 2), C.red2);
+  });
+  const blade = (g, flip, sd) => { g.save(); g.scale(1, flip);
+    paper(g, jag([[-20, -8], [330, -6], [20, 46]], sd, 1.5), '#b9c0c9', { rim: 7 });
+    paper(g, jag([[20, 8], [-150, 62], [-180, 34], [0, -14]], sd + 1, 2), C.red);
+    paper(g, jag(ell(-225, 88, 90, 66), sd + 2, 2), C.red);
+    paper(g, jag(ell(-225, 88, 46, 30), sd + 3, 1), C.navy, { rim: 7, shadow: false }); g.restore(); };
+  S.bladeA = sprite(760, 420, g => blade(g, 1, 51));
+  S.bladeB = sprite(760, 420, g => blade(g, -1, 61));
+  S.screw = sprite(80, 80, g => { paper(g, jag(ell(0, 0, 24, 24), 70, 1, 8), C.mustard, { rim: 5 }); });
+  const sheet = (g, half) => { const zig = [...Array(13)].map((_, i) => [(i % 2) * 26 - 13, -270 + i * 45]);
+    const pts = half < 0 ? [[-260, -270], ...zig, [-260, 270]] : [[260, -270], [260, 270], ...zig.slice().reverse()];
+    paper(g, jag(pts, 80 + half, 2), C.paper); g.strokeStyle = 'rgba(31,47,85,.28)'; g.lineWidth = 9; g.setLineDash([34, 20]);
+    for (let y = -180; y <= 190; y += 74) { g.beginPath(); g.moveTo(half < 0 ? -215 : 40, y); g.lineTo(half < 0 ? -40 : 215, y); g.stroke(); } g.setLineDash([]); };
+  S.sheetL = sprite(600, 620, g => sheet(g, -1));
+  S.sheetR = sprite(600, 620, g => sheet(g, 1));
+  S.sun = sprite(460, 460, g => { const r = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, d = i % 2 ? 130 : 188; r.push([Math.cos(a) * d, Math.sin(a) * d]); } paper(g, jag(r, 90, 2), C.mustard); paper(g, jag(ell(0, 0, 98, 98), 91, 2), C.red, { dots: 'rgba(255,230,180,.3)' }); });
+  S.cloud = sprite(560, 330, g => paper(g, jag([[-230, 70], [-245, 10], [-180, -30], [-130, -20], [-100, -90], [-10, -110], [50, -60], [110, -80], [180, -40], [185, 5], [240, 30], [225, 80]], 92, 3), C.paper, { dots: 'rgba(31,47,85,.10)' }));
+  // خلفيات
+  const bg = fn => { const c = mk(W + 80, H + 80), g = c.getContext('2d'); g.translate(40, 40); fn(g); return c; };
+  const full = (g, col, o = {}) => paper(g, jag(box(-60, -60, W + 120, H + 120), 3, 1, 200), col, { rim: false, shadow: false, ...o });
+  S.desk = bg(g => { full(g, C.cream);
+    paper(g, jag([[-60, -60], [W + 60, -60], [W + 60, 620], [800, 690], [540, 610], [260, 720], [-60, 640]], 101, 9, 30), C.navy, { dots: 'rgba(255,255,255,.06)' });
+    paper(g, jag([[-60, 1190], [380, 1150], [760, 1215], [W + 60, 1160], [W + 60, H + 60], [-60, H + 60]], 102, 7, 30), C.kraft);
+    paper(g, jag([[60, 1620], [520, 1590], [530, 1680], [70, 1720]], 103, 5), C.paper, { rim: false });
+    paper(g, jag([[700, 1250], [1010, 1280], [995, 1335], [690, 1305]], 104, 5), C.mustard, { rim: false }); });
+  S.mat = bg(g => { full(g, C.cream);
+    paper(g, jag([[-60, 130], [500, 80], [W + 60, 250], [W + 60, -60], [-60, -60]], 111, 9, 30), C.red, { dots: 'rgba(255,255,255,.10)' });
+    paper(g, jag(box(70, 560, 940, 1080), 112, 4, 40), C.navy);
+    g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; for (let x = 130; x < 1000; x += 70) { g.beginPath(); g.moveTo(x, 590); g.lineTo(x, 1610); g.stroke(); } for (let y = 630; y < 1600; y += 70) { g.beginPath(); g.moveTo(100, y); g.lineTo(980, y); g.stroke(); } });
+  S.board = bg(g => { full(g, C.paper);
+    g.strokeStyle = 'rgba(31,47,85,.13)'; g.lineWidth = 2; for (let x = 0; x <= W; x += 60) { g.beginPath(); g.moveTo(x, -40); g.lineTo(x, H + 40); g.stroke(); } for (let y = 0; y <= H; y += 60) { g.beginPath(); g.moveTo(-40, y); g.lineTo(W + 40, y); g.stroke(); }
+    paper(g, jag([[-60, 1590], [430, 1530], [W + 60, 1650], [W + 60, H + 60], [-60, H + 60]], 121, 9, 30), C.mustard, { dots: 'rgba(150,80,0,.14)' }); });
+  S.sky = bg(g => { full(g, C.navy, { dots: 'rgba(255,255,255,.07)' });
+    paper(g, jag([[-60, 1500], [260, 1340], [600, 1520], [900, 1380], [W + 60, 1470], [W + 60, H + 60], [-60, H + 60]], 131, 8, 30), C.navy2);
+    paper(g, jag([[-60, 1660], [330, 1530], [720, 1700], [W + 60, 1580], [W + 60, H + 60], [-60, H + 60]], 132, 8, 30), C.cream, { dots: 'rgba(120,80,30,.12)' }); });
+}
+
+const clamp = v => Math.max(0, Math.min(1, v));
+const out = t => 1 - Math.pow(1 - clamp(t), 3);
+const back = t => { t = clamp(t); const s = 1.9; return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2); };
+const at = (t, a, d = 0.5) => (t - a) / d;
+const mix = (a, b, p) => a + (b - a) * p;
+function put(img, x, y, s = 1, r = 0, sh = 1) {
+  X.save(); X.translate(x, y); X.rotate(r); X.scale(s, s);
+  if (sh) { X.shadowColor = 'rgba(15,8,0,.30)'; X.shadowBlur = 22; X.shadowOffsetX = 12 * sh; X.shadowOffsetY = 18 * sh; }
+  X.drawImage(img, -img.width / 2, -img.height / 2); X.restore();
+}
+const WID = { bird: 620, cup: 430, plant: 430, scissors: 640, hand: 640 };
+function pic(name, x, y, k = 1, r = 0) { const im = IM[name]; if (im) put(im, x, y, WID[name] / im.width * k, r); }
+function bird(x, y, s, flap, r = 0) { pic('bird', x, y, s, r + flap * 0.22); }
+// صورة مطبوعة بإطار أبيض
+function photo(name, x, y, w, r, part) {
+  const im = OR[name], h = Math.min(w * 1.25, w * im.height / im.width), pw = w + 36, ph = h + 90;
+  X.save(); X.translate(x, y); X.rotate(r);
+  if (part) { X.beginPath(); X.rect(part < 0 ? -pw : 0, -ph, pw, ph * 2); X.clip(); }
+  paper(X, jag(box(-pw / 2, -ph / 2, pw, ph), 400 + name.length, 1.5), C.white, { rim: false });
+  const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
+  X.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, -w / 2, -ph / 2 + 18, w, h); X.restore();
+}
+// شريط ورق عليه كلام
+function label(text, y, size, bg, fg, p, rot, seed) {
+  if (p <= 0) return;
+  X.save(); X.font = `900 ${size}px "Cairo","Tajawal","Segoe UI",Tahoma,sans-serif`; X.direction = 'rtl'; X.textAlign = 'center'; X.textBaseline = 'middle';
+  const w = Math.min(940, X.measureText(text).width + 90), h = size * 1.6, k = back(p);
+  X.translate(W / 2, y); X.rotate(rot); X.scale(mix(0.6, 1, k), mix(0.6, 1, k));
+  paper(X, jag(box(-w / 2, -h / 2, w, h), seed, 4), bg, { rim: 10 });
+  X.fillStyle = fg; X.fillText(text, 0, size * 0.04, w - 60); X.restore();
+}
+function codeBox(x, y, line, p) {
+  if (p <= 0) return;
+  X.save(); X.translate(x, y); X.scale(back(p), back(p)); X.rotate(-0.025);
+  paper(X, jag(box(-265, -55, 530, 110), 201, 2), C.ink, { rim: 9 });
+  X.font = '700 40px Consolas,monospace'; X.direction = 'ltr'; X.textAlign = 'left'; X.textBaseline = 'middle'; X.fillStyle = '#8ee07f'; X.fillText(line, -232, 2, 470); X.restore();
+}
+
+function desk(t, settle) {
+  const pop = a => 1 + 0.14 * Math.sin(Math.PI * clamp(at(t, a, 0.4)));
+  X.drawImage(S.desk, -40, -40);
+  if (settle) {
+    const a = back(at(t, 0, 0.8)), b = back(at(t, 0.25, 0.7)), c = back(at(t, 0.45, 0.7));
+    bird(mix(1500, 560, a), mix(300, 850, a) - 60 * Math.sin(Math.PI * clamp(at(t, 2.4, 0.5))), 1.05 * pop(3.1), 0.5 * Math.sin(t * 9) * (1 - clamp(at(t, 0.6, 0.6))) + 0.2 * Math.sin(t * 5));
+    put(S.steam, 300, 1110 - 14 * Math.sin(t * 3), b); pic('cup', mix(-300, 300, b), 1370, pop(2.0));
+    pic('plant', mix(1400, 800, c), 1290, pop(2.8), 0.03 * Math.sin(t * 4));
+  } else {
+    bird(560, 850 - 50 * Math.sin(Math.PI * clamp(at(t, 0.1, 0.5))) - 80 * Math.sin(Math.PI * clamp(at(t, 2.0, 0.6))), 1.05 * pop(0.1) * pop(3.2), -Math.sin(Math.PI * 2 * clamp(at(t, 0.1, 0.8))) + 0.2 * Math.sin(t * 5));
+    put(S.steam, 300, 1110 - 14 * Math.sin(t * 3)); pic('cup', 300, 1370, pop(0.55) * pop(2.6), -0.06 * Math.sin(Math.PI * 2 * clamp(at(t, 0.55, 0.5))));
+    pic('plant', 800, 1290, pop(1.0) * pop(3.0), 0.03 * Math.sin(t * 4) + 0.06 * Math.sin(Math.PI * 2 * clamp(at(t, 1.0, 0.5))));
+  }
+}
+function shot1(t) {
+  desk(t, false);
+  label('هالمقطع ما استخدمت فيه', 260, 58, C.paper, C.navy, 1, -0.02, 301);
+  label('ولا موديل فيديو', 410, 108, C.red, C.white, at(t, 0.05, 0.4) + 0.6, 0.015, 302);
+}
+const PH = [['bird', 320, 850, -0.09], ['cup', 740, 1020, 0.08], ['plant', 470, 1350, -0.04]];
+function shot2(t) {
+  X.drawImage(S.mat, -40, -40);
+  PH.forEach(([n, x, y, r], i) => { const a = 0.15 + i * 0.5; if (t < a) return; const p = back(at(t, a, 0.55)); photo(n, x, mix(-400, y, p), 400, mix(r * 5, r, p)); });
+  const come = back(at(t, 1.7, 0.7)); pic('hand', mix(1500, 790, come) - 25 * Math.abs(Math.sin(t * 6)) * clamp(at(t, 2.4, 0.3)), 1530, 0.85, 0.12);
+  // اليد من المصدر تأشر يمين فنقلبها لو لزم
+  label('صور مجانية', 270, 82, C.paper, C.navy, at(t, 0.05, 0.4), -0.02, 303);
+  label('من النت', 430, 130, C.navy, C.white, at(t, 0.6, 0.4), 0.018, 304);
+}
+function shot3(t) {
+  X.drawImage(S.board, -40, -40);
+  const L = [['bird', 560, 820, -0.05], ['cup', 320, 1300, 0.06], ['plant', 790, 1300, -0.06]];
+  L.forEach(([n, x, y, r], i) => {
+    const c = 0.55 + i * 0.85, k = out(at(t, c + 0.3, 0.7)), w = i ? 320 : 400;
+    if (t < c + 0.3) photo(n, x, y, w, r);
+    else {
+      if (k < 1) { X.globalAlpha = 1 - clamp(at(t, c + 0.6, 0.4)); photo(n, x - 190 * k, y + 420 * k * k, w, r - 0.5 * k, -1); photo(n, x + 190 * k, y + 420 * k * k, w, r + 0.5 * k, 1); X.globalAlpha = 1; }
+      pic(n, x, y, (i ? 0.82 : 0.9) * mix(0.8, 1, back(at(t, c + 0.3, 0.5))), r);
+    }
+    if (t >= c - 0.25 && t < c + 0.6) { const u = clamp(at(t, c - 0.25, 0.7)); pic('scissors', x + 40 * Math.sin(t * 30), mix(y + 560, y - 280, u), 0.62, -Math.PI / 2 + 0.55 + 0.09 * Math.sin(t * 24)); }
+  });
+  codeBox(540, 1600, `cut('${t < 1.4 ? 'bird' : t < 2.25 ? 'cup' : 'plant'}.jpg')`, at(t, 0.15, 0.4));
+  label('وانقصّت', 270, 90, C.navy, C.white, at(t, 0.05, 0.4), 0.02, 305);
+  label('بالكود', 440, 130, C.red, C.white, at(t, 0.6, 0.4), -0.018, 306);
+}
+function shot4(t) {
+  X.drawImage(S.sky, -40, -40);
+  put(S.sun, 250, mix(1500, 650, out(at(t, 0, 1.4))), 0.95, t * 0.35);
+  put(S.cloud, mix(1400, 800, out(at(t, 0.3, 1.2))) - t * 18, 760, 0.95);
+  const up = back(at(t, 1.3, 1.0));
+  const y = mix(1270, 1000, up) + 12 * Math.sin(t * 5);
+  bird(mix(-500, 540, back(at(t, 0.15, 0.8))), y, 1.0, 0.45 * Math.sin(t * 11), -0.12 * up);
+  codeBox(540, y + 310, `bird.y = ${Math.round(y)}`, at(t, 0.8, 0.4));
+  label('وكل حركة', 270, 90, C.paper, C.navy, at(t, 0.05, 0.4), -0.02, 307);
+  label('سطر كود', 440, 130, C.mustard, C.ink, at(t, 0.6, 0.4), 0.018, 308);
+}
+function shot5(t) {
+  desk(t, true);
+  label('اكتب «كولاج»', 290, 118, C.red, C.white, at(t, 0.5, 0.4), -0.018, 309);
+  label('وأقولك شلون', 455, 74, C.paper, C.navy, at(t, 1.1, 0.4), 0.015, 310);
+}
+
+const SHOTS = [[0, 4, shot1], [4, 7.5, shot2], [7.5, 11.5, shot3], [11.5, 16, shot4], [16, 20, shot5]];
+function render(f) {
+  const fp = Math.floor(f / 2) * 2, T = fp / FPS;
+  const [a, b, fn] = SHOTS.find(s => T < s[1]) || SHOTS[4];
+  const z = 1 + 0.045 * ((f / FPS - a) / (b - a));
+  X.save(); X.setTransform(1, 0, 0, 1, 0, 0); X.fillStyle = C.cream; X.fillRect(0, 0, W, H);
+  X.translate(W / 2, H / 2); X.scale(z, z); X.translate(-W / 2, -H / 2);
+  fn(T - a); X.restore();
+}
+Promise.all([document.fonts.ready,
+  ...['bird', 'cup', 'plant', 'scissors', 'hand'].map(async n => { IM[n] = await load(`cut/${n}.png`); }),
+  ...['bird', 'cup', 'plant'].map(async n => { OR[n] = await load(`orig/${n}.jpg`); })]).then(() => { build(); render(0); window.READY = true;
+  if (!location.search.includes('render')) { const t0 = performance.now(); const loop = now => { render(Math.floor((now - t0) / 1000 * FPS) % NF); requestAnimationFrame(loop); }; requestAnimationFrame(loop); } });
+</script>
+</body></html>

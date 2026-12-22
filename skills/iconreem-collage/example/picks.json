@@ -1,0 +1,56 @@
+{
+ "bird": {
+  "url": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcGQyMC0yNDAwOTYtbnVtLmpwZw.jpg",
+  "credit": "142. Pine Bulfinch (Corythus enucleator) (cc0)",
+  "method": "white",
+  "crop": [
+   0.03,
+   0.495,
+   0.97,
+   0.925
+  ],
+  "thresh": 228,
+  "largest": true
+ },
+ "hand": {
+  "url": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvam9iNjY2LTA5My14LmpwZw.jpg",
+  "credit": "Vintage hand, pointing gesture illustration (cc0)",
+  "method": "white",
+  "flip": true
+ },
+ "scissors": {
+  "url": "https://images.rawpixel.com/image_png_1300/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA3L2pvYjk0OS0wNjYtcF8xLnBuZw.png",
+  "credit": "Scissors png sticker illustration, transparent (cc0)",
+  "method": "white",
+  "rim": 13
+ },
+ "plant": {
+  "url": "https://live.staticflickr.com/65535/53096664807_c44282bdbf_b.jpg",
+  "credit": "Succulent Plant Isolated On White Background (cc0)",
+  "method": "grab",
+  "rect": [
+   0.05,
+   0.12,
+   0.95,
+   0.95
+  ],
+  "drop_white_below": 0.8
+ },
+ "cup": {
+  "url": "https://cdn.stocksnap.io/img-thumbs/960w/CQQMILRZPU.jpg",
+  "credit": "Coffee Cup (cc0)",
+  "method": "grab",
+  "crop": [
+   0.18,
+   0.02,
+   0.86,
+   0.98
+  ],
+  "rect": [
+   0.05,
+   0.05,
+   0.95,
+   0.95
+  ]
+ }
+}
