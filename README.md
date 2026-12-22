@@ -13,18 +13,41 @@
 
 **صفحة الدليل (المقطع والتحميل والخطوات):** https://reemalfadly.github.io/iconreem-collage/
 
-## تحتاج
-- Claude Code (يحتاج اشتراك Claude مدفوع).
-- Python مع `opencv-python` و`numpy` و`pillow`.
-- Node، وكروم أو إيدج، و`ffmpeg`.
+## طريقة التشغيل (بدون برمجة)
 
-## التثبيت
-انسخ المجلد `skills/iconreem-collage` إلى `~/.claude/skills/` (على ويندوز: `C:\Users\YOUR-NAME\.claude\skills\`) ثم افتح جلسة جديدة.
+نزّل تطبيق Claude من claude.com/download (اشتراك مدفوع) وافتح تبويب **Code**.
 
-## الاستخدام
-اكتب في Claude Code:
+### الطريقة ١: الأسهل
+1. حمّل [iconreem-collage.zip](https://github.com/reemalfadly/iconreem-collage/raw/main/iconreem-collage.zip) ولا تفك الضغط.
+2. في تبويب Code اضغط **+** جنب مربع الكتابة وارفق الملف.
+3. أرسل: «اقرأ ملفات المهارة وتأكد إنها آمنة، ثم ثبّتها عندك في مهارات Claude Code.»
+4. افتح جلسة جديدة.
 
-> سوّ لي ريل كولاج عن [الموضوع]، مدته 20 ثانية. هذا الكلام: [جملك].
+### الطريقة ٢: من الإعدادات
+1. حمّل ملف الـzip.
+2. **Settings** ثم **Capabilities**، وشغّل تنفيذ الكود.
+3. **Customize** ثم **Skills** ثم **+** ثم **Create skill** ثم **Upload a skill**. (أو **Plugins** ثم **Add** ثم **Upload plugin**.)
+4. اختر الملف، وافتح جلسة جديدة في Code. ما طلعت المهارة؟ استخدم الطريقة ١.
+
+### الطريقة ٣: للمبرمجين (الطرفية)
+PowerShell:
+```powershell
+git clone https://github.com/reemalfadly/iconreem-collage
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills"
+Copy-Item -Recurse -Force iconreem-collage\skills\iconreem-collage "$env:USERPROFILE\.claude\skills"
+```
+Mac:
+```bash
+git clone https://github.com/reemalfadly/iconreem-collage
+mkdir -p ~/.claude/skills
+cp -r iconreem-collage/skills/iconreem-collage ~/.claude/skills/
+```
+
+## بعد التثبيت
+أول مرة أرسل: «شوف شنو تحتاج مهارة iconreem-collage من أدوات، وقول لي الناقص، وثبّته بعد موافقتي.»
+
+ثم:
+> استخدم مهارة iconreem-collage وسوّ لي ريل كولاج عن [الموضوع]، طولي 9:16، مدته 20 ثانية. هذا الكلام: [اكتب جملك]. اعرض علي جدول اللقطات أول، ثم طلّع صور ثابتة قبل الفيديو.
 
 ## شنو داخلها
 | الملف | شغله |
